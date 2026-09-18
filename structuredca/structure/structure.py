@@ -160,7 +160,7 @@ class Structure:
 
         # Init residues
         self.residues = [
-            Residue(chain, str(i+1), AminoAcid(aa_one), coords=np.zeros(3, dtype=np.float32), rsa=0.0, plddt=100.0)
+            Residue(chain, str(i+1), AminoAcid(aa_one), coords=np.zeros((1, 3), dtype=np.float32), rsa=0.0, plddt=100.0)
             for i, aa_one in enumerate(template_sequence.sequence)
         ]
         self.target_residues = self.residues
