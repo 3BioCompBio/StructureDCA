@@ -1,6 +1,7 @@
 
 # Imports ----------------------------------------------------------------------
 import os.path
+from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 from typing import List, Union
@@ -22,12 +23,13 @@ class MSA:
     # Constructor --------------------------------------------------------------
     def __init__(
             self,
-            msa_path: str,
+            msa_path: Union[str, Path],
             min_seqid: Union[None, float],
             logger: Union[bool, Logger],
         ):
 
         # Guardians and init
+        msa_path = str(msa_path)
         assert os.path.isfile(msa_path), f"ERROR in StructureDCA::MSA(): msa_path='{msa_path}' file does not exists."
         self.msa_path = msa_path
         self.min_seqid = min_seqid
@@ -92,10 +94,11 @@ class MSA:
         return np.array(gap_counts / self.depth, dtype=np.float32)
 
     # IO Methods ---------------------------------------------------------------
-    def write(self, msa_path: str) -> "MSA":
+    def write(self, msa_path: Union[str, Path]) -> "MSA":
         """Save MSA to a FASTA MSA file."""
 
         # Guardians
+        msa_path = str(msa_path)
         msa_path = os.path.abspath(msa_path)
         os.makedirs(os.path.dirname(msa_path), exist_ok=True)
 

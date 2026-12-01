@@ -1,7 +1,8 @@
 
 # Imports ----------------------------------------------------------------------
 import os.path
-from typing import List
+from pathlib import Path
+from typing import List, Union
 from structuredca.utils import is_convertable_to
 from structuredca.sequence import AminoAcid
 
@@ -58,7 +59,7 @@ class Mutation:
         return self.wt_aa == self.mt_aa
 
 # Mutation utils functions -----------------------------------------------------
-def read_mutations_file(mutations_file_path: str) -> List[str]:
+def read_mutations_file(mutations_file_path: Union[str, Path]) -> List[str]:
     """Read a list of mutations from a file.
         - file should contain one mutation (single or multiple) by line
         - examples of a correct mutation: 'A54H' or 'M13A:G15K'
@@ -74,6 +75,7 @@ def read_mutations_file(mutations_file_path: str) -> List[str]:
     )
 
     # Guadian
+    mutations_file_path = str(mutations_file_path)
     assert os.path.isfile(mutations_file_path), f"ERROR in read_mutations_file(): mutations_file_path='{mutations_file_path}' file does not exist.\n{correct_mutations_file_str}"
 
     # Parse mutations

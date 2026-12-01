@@ -2,6 +2,8 @@
 # Imports ----------------------------------------------------------------------
 import os.path
 import gzip
+from pathlib import Path
+from typing import Union
 from Bio.PDB import PDBParser, MMCIFParser
 from Bio.PDB.Structure import Structure as BPStructure
 
@@ -18,7 +20,7 @@ class StructureReader:
 
     # Methods ------------------------------------------------------------------
     @classmethod
-    def read_biopython_structure(cls, pdb_path: str) -> BPStructure:
+    def read_biopython_structure(cls, pdb_path: Union[str, Path]) -> BPStructure:
         """Return a BioPython Structure object from 'pdb_path' path to a 3D structure file.
             - handle '.pdb', '.ent' and '.cif' formats
             - handle '.gz' compressed files
@@ -51,13 +53,13 @@ class StructureReader:
         return bp_structure
 
     @classmethod
-    def has_valid_extention(cls, pdb_path: str) -> bool:
+    def has_valid_extention(cls, pdb_path: Union[str, Path]) -> bool:
         """Return True if 'pdb_path' has a file extention among Structure.ACCEPTED_EXTENTIONS."""
         pdb_path = str(pdb_path)
         return any([pdb_path.endswith(f".{ext}") for ext in cls.ACCEPTED_EXTENTIONS])
 
     @classmethod
-    def get_pdb_name(clf, pdb_path: str) -> str:
+    def get_pdb_name(clf, pdb_path: Union[str, Path]) -> str:
         """Get 'pdb_name' from 'pdb_path' by removing file extention and directory prefix."""
         pdb_name = os.path.basename(str(pdb_path))
         for ext in clf.ACCEPTED_EXTENTIONS:

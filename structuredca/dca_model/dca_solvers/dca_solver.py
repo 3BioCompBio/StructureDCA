@@ -1,6 +1,7 @@
 
 # Imports ----------------------------------------------------------------------
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import Tuple, Union
 import numpy as np
 from numpy.typing import NDArray
@@ -16,7 +17,7 @@ class DCASolver(ABC):
 
     def __init__(
             self,
-            msa_path: str,
+            msa_path: Union[str, Path],
             contacts: NDArray[np.bool_],
             pos_weights: NDArray[np.float32],
             lambda_h: float,
@@ -29,11 +30,15 @@ class DCASolver(ABC):
             num_threads: int,
             max_iterations: int,
             use_sparse_J: bool,
-            weights_cache_path: Union[None, str],
+            weights_cache_path: Union[None, str, Path],
             logger: Union[bool, Logger],
             log_gd_steps: bool,
             **kwargs,
         ):
+
+        # Init
+        msa_path = str(msa_path)
+        weights_cache_path = str(weights_cache_path) if weights_cache_path is not None else None
 
         # Init logger
         if isinstance(logger, Logger):

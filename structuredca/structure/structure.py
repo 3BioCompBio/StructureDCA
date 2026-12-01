@@ -1,6 +1,7 @@
 
 # Imports ----------------------------------------------------------------------
 import os.path
+from pathlib import Path
 from typing import List, Dict, Union
 import warnings
 import numpy as np
@@ -36,15 +37,15 @@ class Structure:
     # Constructor --------------------------------------------------------------
     def __init__(
             self,
-            pdb_path: Union[str, Sequence],
+            pdb_path: Union[str, Path, Sequence],
             target_chains: str,
             homomeric_chains: Union[None, str]=None,
             ignore_hydrogen_atoms: bool=True,
             ignore_backbone_atoms: bool=True,
-            distance_cache_path: Union[None, str]=None,
+            distance_cache_path: Union[None, str, Path]=None,
             solve_rsa: bool=False,
             solve_distances: bool=True,
-            rsa_cache_path: Union[None, str]=None,
+            rsa_cache_path: Union[None, str, Path]=None,
             logger: Union[bool, Logger]=False,
         ):
         """Structure object for parsing all Residues from ATOM lines and assign RSA (with biopython, DSSP or MuSiC) and distance matrix.
@@ -70,6 +71,12 @@ class Structure:
             res_arr = structure.residues
             d = structure.distance_matrix
         """
+
+        # Convert Path to str if needed
+        if isinstance(pdb_path, Path):
+            pdb_path = str(pdb_path)
+        distance_cache_path = str(distance_cache_path) if distance_cache_path is not None else None
+        rsa_cache_path = str(rsa_cache_path) if rsa_cache_path is not None else None
 
         # Guardians
         if not isinstance(pdb_path, Sequence):
@@ -480,8 +487,9 @@ class Structure:
         fasta_str_list = [self.get_sequence(c).to_fasta_string() for c in chains]
         return "".join(fasta_str_list)
     
-    def write_fasta(self, fasta_path: str, chains: Union[None, str]=None) -> str:
+    def write_fasta(self, fasta_path: Union[str, Path], chains: Union[None, str]=None) -> str:
         """Write fasta string of a given chain (or of all chains by default)."""
+        fasta_path = str(fasta_path)
         assert fasta_path.endswith(".fasta"), f"ERROR in {self}.write_fasta(): fasta_path='{fasta_path}' should end with '.fasta'."
 
         # Create output directory if it does not exist
@@ -530,21 +538,24 @@ class Structure:
         diff_matrix = res1.coords[:, np.newaxis, :] - res2.coords[np.newaxis, :, :]
         return np.sqrt(np.min(np.sum(diff_matrix ** 2, axis=2)))
     
-    def save_distance_matrix(self, matrix_path: str) -> "Structure":
+    def save_distance_matrix(self, matrix_path: Union[str, Path]) -> "Structure":
         """Save distance matrix to a '.npy' file."""
+        matrix_path = str(matrix_path)
         assert matrix_path.endswith(".npy"), f"ERROR in {self}.save_distance_matrix(): matrix_path='{matrix_path}' should be a '.npy' file."
         os.makedirs(os.path.dirname(matrix_path), exist_ok=True)
         np.save(matrix_path, self.distance_matrix)
         return self
     
-    def read_distance_matrix(self, matrix_path: str) -> NDArray[np.float32]:
+    def read_distance_matrix(self, matrix_path: Union[str, Path]) -> NDArray[np.float32]:
         """Read and return distance matrix from a '.npy' file."""
+        matrix_path = str(matrix_path)
         assert matrix_path.endswith(".npy"), f"ERROR in {self}.read_distance_matrix(): matrix_path='{matrix_path}' should be a '.npy' file."
         assert os.path.isfile(matrix_path), f"ERROR in {self}.read_distance_matrix(): matrix_path='{matrix_path}' file does not exists."
         return np.load(matrix_path)
 
-    def load_distance_matrix(self, matrix_path: str) -> "Structure":
+    def load_distance_matrix(self, matrix_path: Union[str, Path]) -> "Structure":
         """Load distance matrix from a '.npy' file."""
+        matrix_path = str(matrix_path)
         distance_matrix = self.read_distance_matrix(matrix_path)
         L = len(self.target_residues)
         self.distance_matrix = distance_matrix

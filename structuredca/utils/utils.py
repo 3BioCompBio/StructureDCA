@@ -1,6 +1,7 @@
 
 # Imports ----------------------------------------------------------------------
 from typing import Any, List
+from pathlib import Path
 
 # Base functions ---------------------------------------------------------------
 def is_convertable_to(input_object: Any, input_type: type) -> bool:
@@ -11,7 +12,7 @@ def is_convertable_to(input_object: Any, input_type: type) -> bool:
     except:
         return False
     
-def remove_extension(input_path: str, possible_extensions: List[str]) -> str:
+def remove_extension(input_path: str | Path, possible_extensions: List[str]) -> str:
     """
     Remove extension (among `possible_extensions`) from a string `input_path`.
         Ex: remove_extension('./my_dir/my_file.fasta.gz', ['fasta', 'fasta.gz']) -> './my_dir/my_file'

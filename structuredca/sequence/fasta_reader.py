@@ -1,5 +1,6 @@
 # Imports ----------------------------------------------------------------------
 import os.path
+from pathlib import Path
 from typing import List, Union
 import gzip
 from structuredca.sequence import Sequence
@@ -10,26 +11,29 @@ class FastaReader:
     """High level FASTA file reader."""
 
     @classmethod
-    def read_first_sequence(cls, fasta_path: str) -> Sequence:
+    def read_first_sequence(cls, fasta_path: Union[str, Path]) -> Sequence:
         """Read first sequence from a FASTA file."""
+        fasta_path = str(fasta_path)
         fasta_stream = FastaStream(fasta_path)
         sequence = fasta_stream.get_next()
         fasta_stream.close()
         return sequence
     
     @classmethod
-    def read_sequences(cls, fasta_path: str) -> List[Sequence]:
+    def read_sequences(cls, fasta_path: Union[str, Path]) -> List[Sequence]:
         """Read all sequences from a FASTA file."""
+        fasta_path = str(fasta_path)
         fasta_stream = FastaStream(fasta_path)
         sequences = fasta_stream.get_all()
         fasta_stream.close()
         return sequences
     
     @classmethod
-    def count_sequences(cls, fasta_path: str) -> int:
+    def count_sequences(cls, fasta_path: Union[str, Path]) -> int:
         """Count the number of sequences in a FASTA file (just count the '>')."""
 
         # Guardians
+        fasta_path = str(fasta_path)
         if not os.path.isfile(fasta_path):
             raise ValueError(f"ERROR in StructureDCA.FastaStream(): fasta_path='{fasta_path}' file does not exist.")
         if not any([fasta_path.endswith(f".{ext}") for ext in FastaStream.ACCEPTED_MSA_EXTENSIONS]):
@@ -50,8 +54,9 @@ class FastaReader:
         return n
 
     @classmethod
-    def filename(cls, fasta_path: str) -> str:
+    def filename(cls, fasta_path: Union[str, Path]) -> str:
         """Return filename (without file directory and without file extension) of fasta_path."""
+        fasta_path = str(fasta_path)
         filename = os.path.basename(fasta_path)
         return remove_extension(filename, FastaStream.ACCEPTED_MSA_EXTENSIONS)
 
@@ -74,9 +79,10 @@ class FastaStream:
     ACCEPTED_MSA_EXTENSIONS = ["fasta", "a2m", "a3m", "fasta.gz", "a2m.gz", "a3m.gz", "fa", "fasta.txt"]
 
     # Constructor --------------------------------------------------------------
-    def __init__(self, fasta_path: str):
+    def __init__(self, fasta_path: Union[str, Path]):
 
         # Guardians
+        fasta_path = str(fasta_path)
         if not os.path.isfile(fasta_path):
             raise ValueError(f"ERROR in StructureDCA.FastaStream(): fasta_path='{fasta_path}' file does not exist.")
         if not any([fasta_path.endswith(f".{ext}") for ext in self.ACCEPTED_MSA_EXTENSIONS]):

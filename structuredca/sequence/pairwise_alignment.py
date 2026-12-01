@@ -1,6 +1,7 @@
 
 # Imports ----------------------------------------------------------------------
 import os.path
+from pathlib import Path
 from typing import List, Tuple, Dict, Union
 import Bio
 from Bio.Align import PairwiseAligner
@@ -180,8 +181,9 @@ class PairwiseAlignment:
         return self
 
     # Methods ------------------------------------------------------------------
-    def write(self, save_path: str) -> "PairwiseAlignment":
+    def write(self, save_path: Union[str, Path]) -> "PairwiseAlignment":
         """Save alignment to a '.fasta' file."""
+        save_path = str(save_path)
         save_path = os.path.abspath(save_path)
         assert save_path.endswith(".fasta"), f"ERROR in {self}.write(): save_path='{save_path}' sould be a '.fasta' file."
         os.makedirs(os.path.dirname(save_path), exist_ok=True)

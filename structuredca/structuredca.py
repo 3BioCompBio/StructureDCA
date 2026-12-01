@@ -3,6 +3,7 @@
 import os.path
 from os import cpu_count
 from typing import Union, Literal, List, Dict
+from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 from littlecsv import CSV
@@ -28,8 +29,8 @@ class StructureDCA:
     # Constructors -------------------------------------------------------------
     def __init__(
             self,
-            msa_path: str,
-            pdb_path: Union[str, None],
+            msa_path: Union[str, Path],
+            pdb_path: Union[str, Path, None],
             chains: str="A",
             homomeric_chains: Union[None, str]=None,
             distance_cutoff: Union[None, float]=8.00,
@@ -52,10 +53,10 @@ class StructureDCA:
             max_iterations: int=2000,
             use_sparse_J: bool=True,
             init_dca=True,
-            distance_cache_path: Union[None, str]=None,
-            rsa_cache_path: Union[None, str]=None,
-            weights_cache_path: Union[None, str]=None,
-            dca_cache_path: Union[None, str]=None,
+            distance_cache_path: Union[None, str, Path]=None,
+            rsa_cache_path: Union[None, str, Path]=None,
+            weights_cache_path: Union[None, str, Path]=None,
+            dca_cache_path: Union[None, str, Path]=None,
             verbose: bool=True,
             log_gd_steps: bool=False,
             disable_warnings: bool=False,
@@ -173,6 +174,7 @@ class StructureDCA:
         """
 
         # Guardian, Logger and base properties
+        msa_path = str(msa_path)
         self.name = FastaReader.filename(msa_path)
         self.logger = Logger(
             verbose,
@@ -184,7 +186,7 @@ class StructureDCA:
         if disable_log_colors:
             self.logger.use_colors = False
         self.log_gd_steps = log_gd_steps
-        self.dca_cache_path = dca_cache_path
+        self.dca_cache_path = str(dca_cache_path) if dca_cache_path is not None else None
         self.use_contacts_plddt_filter = use_contacts_plddt_filter
         self.contacts_plddt_cutoff = contacts_plddt_cutoff
         self.contacts_plddt_keep_window = contacts_plddt_keep_window
@@ -194,6 +196,7 @@ class StructureDCA:
         self.logger.step(f"Initialize {self}.")
 
         # Early guard for coefficients
+        weights_cache_path = str(weights_cache_path) if weights_cache_path is not None else None
         if weights_cache_path is not None: 
             assert weights_cache_path.endswith(".npz"), f"ERROR in StructureDCA: weights_cache_path='{weights_cache_path}' should end with '.npz'."
 
@@ -203,8 +206,11 @@ class StructureDCA:
         self.logger.log(f" * sequence: '{self.target_sequence.seq_short(30)}' (l={self.L})")
 
         # Init structure
+        pdb_path = str(pdb_path) if pdb_path is not None else None
         if pdb_path is None: # Case: create a decoy fully-connected structure from target_sequence
             pdb_path = self.target_sequence
+        distance_cache_path = str(distance_cache_path) if distance_cache_path is not None else None
+        rsa_cache_path = str(rsa_cache_path) if rsa_cache_path is not None else None
         self.structure = Structure(
             pdb_path,
             chains,
@@ -333,7 +339,7 @@ class StructureDCA:
             mutations: Union[None, List[str]]=None,
             as_in_pdb: bool=False,
             background_sequence: Union[None, str]=None,
-            save_path: Union[None, str]=None,
+            save_path: Union[None, str, Path]=None,
             round_digit: Union[None, int]=6,
             sep: str=",",
             log_output_sample: bool=False,
@@ -367,6 +373,7 @@ class StructureDCA:
         """
 
         # Save path guardians
+        save_path = str(save_path) if save_path is not None else None
         if save_path is not None:
             save_path = os.path.abspath(save_path)
             assert save_path.endswith(".csv"), f"ERROR in {self}: in sdca.eval_mutations_table(): save_path='{save_path}' should be a '.csv' file."
@@ -473,7 +480,7 @@ class StructureDCA:
     
     def eval_positions_table(
             self,
-            save_path: Union[None, str]=None,
+            save_path: Union[None, str, Path]=None,
             round_digit: Union[None, int]=6,
             sep: str=",",
             log_output_sample: bool=False,
@@ -503,6 +510,7 @@ class StructureDCA:
         """
 
         # Save path guardians
+        save_path = str(save_path) if save_path is not None else None
         if save_path is not None:
             save_path = os.path.abspath(save_path)
             assert save_path.endswith(".csv"), f"ERROR in {self}: in sdca.eval_positions_table(): save_path='{save_path}' should be a '.csv' file."

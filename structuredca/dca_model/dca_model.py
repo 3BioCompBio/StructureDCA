@@ -1,6 +1,7 @@
 
 # Imports ----------------------------------------------------------------------
 import os.path
+from pathlib import Path
 from typing import List, Tuple, Dict, Any, Literal, Union
 import tempfile
 import numpy as np
@@ -33,7 +34,7 @@ class DCAModel:
     # Init class
     def __init__(
             self,
-            msa_path: str,
+            msa_path: Union[str, Path],
             name: str,
             contacts: NDArray[np.bool_],
             wh: NDArray[np.float32],
@@ -51,10 +52,14 @@ class DCAModel:
             solver: Union[Literal["plmDCA"], DCASolver]="plmDCA",
             max_iterations: int=2000,
             use_sparse_J: bool=True,
-            weights_cache_path: Union[None, str]=None,
+            weights_cache_path: Union[None, str, Path]=None,
             logger: Union[bool, Logger]=True,
             log_gd_steps: bool=False,
         ):
+
+        # Init
+        msa_path = str(msa_path)
+        weights_cache_path = str(weights_cache_path) if weights_cache_path is not None else None
 
         # Init logger
         if isinstance(logger, Logger):
@@ -593,7 +598,7 @@ class DCAModel:
             "n_contacts": self.n_contacts()                         # property
         }
     
-    def write_coeff(self, save_path: str) -> "DCAModel":
+    def write_coeff(self, save_path: Union[str, Path]) -> "DCAModel":
         """
         Write DCA coefficients h and J as well as all hyperparameters (msa_path, msa_length, lambda_h, lambda_J, weights_seqid, ...) to a file.
             * Allows to save all h and J coefficients and reload later without having to re-compute the DCA model
@@ -609,6 +614,7 @@ class DCAModel:
         """
 
         # Guardians
+        save_path = str(save_path)
         save_path = os.path.abspath(save_path)
         if not os.path.isdir(os.path.dirname(save_path)):
             os.makedirs(os.path.dirname(save_path))
@@ -644,7 +650,7 @@ class DCAModel:
         )
         return self
     
-    def read_coeff(self, save_path: str, logger: Union[Logger, bool]=False) -> "DCAModel":
+    def read_coeff(self, save_path: Union[str, Path], logger: Union[Logger, bool]=False) -> "DCAModel":
         """
         Read DCA coefficients h and J as well as all hyperparameters (lambda_h, lambda_J, seqid, msa_length, ...) from a file.
             * Allows reload previously saved coefficients without having to re-compute the DCA model
@@ -660,6 +666,7 @@ class DCAModel:
         """
         
         # Guardians
+        save_path = str(save_path)
         save_path = os.path.abspath(save_path)
         os.makedirs(os.path.dirname(save_path), exist_ok=True)
         assert save_path.endswith(".npz"), f"ERROR in DCAModel.read_coeff(): save_path='{save_path}' should end with '.npz'."

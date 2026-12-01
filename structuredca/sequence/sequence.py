@@ -1,7 +1,8 @@
 
 # Imports ----------------------------------------------------------------------
 import os.path
-from typing import List, Tuple
+from pathlib import Path
+from typing import List, Tuple, Union
 from structuredca.sequence import AminoAcid
 from structuredca.sequence import Mutation
 
@@ -156,10 +157,11 @@ class Sequence:
         return mutations
     
     # IO Methods ---------------------------------------------------------------
-    def write(self, fasta_path: str) -> "Sequence":
+    def write(self, fasta_path: Union[str, Path]) -> "Sequence":
         """Save sequence in a FASTA file."""
 
         # Guardians
+        fasta_path = str(fasta_path)
         fasta_path = os.path.abspath(fasta_path)
         assert fasta_path.endswith(".fasta"), f"ERROR in Sequence('{self.name}').write(): fasta_path='{fasta_path}' should end with '.fasta'."
 
