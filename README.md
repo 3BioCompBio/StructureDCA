@@ -94,7 +94,7 @@ Here we explain some basic principles and usage practices.
 - **Which model to use.** To predict stability changes ΔΔG, or binding affinity changes ΔΔGb, use StructureDCA[RSA] (`sdca.eval_mutation(mut, reweight_by_rsa=True)`). To predict the effect of mutations on protein function or fitness, use StructureDCA without RSA reweighting (`sdca.eval_mutation(mut, reweight_by_rsa=False)`).
 - **Binding affinity.** To predict ΔΔGb, provide the 3D structure of the complex as input (not the monomer).
 - **Predicted structures.** If the input 3D structure is a predicted model (from AlphaFold or similar), set `use_contacts_plddt_filter=True` to discard contacts involving low-confidence regions.
-- **Pre-processed MSAs.** If your MSA is already filtered and you want StructureDCA to use it as is, disable the sequence-identity filtering with `min_seqid=None`.
+- **Pre-processed MSAs.** If your MSA is already curated and you want StructureDCA to use it as is, disable the sequence-identity filtering with `min_seqid=None`.
 - **Structure/MSA mismatch.** The MSA and the 3D structure do not need to cover exactly the same residues, as long as they can be correctly aligned. For instant, missing residues in the structure are handled automatically.
 - **Homomers.** For a homomeric protein, provide the structure of the full assembly and specify its chains with `homomeric_chains='ABC'`, so that inter-chain contacts between identical subunits are included in the connection graph.
 - **Standard DCA.** To run standard (fully connected) DCA, set `pdb_path=None`.
