@@ -41,6 +41,7 @@ class Structure:
             target_chains: str,
             homomeric_chains: Union[None, str]=None,
             ignore_hydrogen_atoms: bool=True,
+            ignore_water_atoms: bool=True,
             ignore_backbone_atoms: bool=True,
             distance_cache_path: Union[None, str, Path]=None,
             solve_rsa: bool=False,
@@ -59,8 +60,9 @@ class Structure:
             pdb_path (str):                              path to PDB file
             target_chains (str):                         target chains in the PDB (for distance matrix)
             homomeric_chains (str=None)                  homomer groups to consider inter-chains contacts (e.g. 'ABC' for homo-trimer or 'AC:BD' for two homo-dimers)
-            ignore_hydrogen_atoms (bool=True):           set True to ignore hydrogen atoms in distance matrix evaluation
-            ignore_backbone_atoms (bool=True):           set True to ignore backbone atoms in distance matrix evaluation
+            ignore_hydrogen_atoms (bool=True):           set True to ignore hydrogen atoms for RSA and distance matrix evaluation
+            ignore_water_atoms (bool=True):              set True to ignore water atoms for RSA and distance matrix evaluation
+            ignore_backbone_atoms (bool=True):           set True to ignore backbone atoms for distance matrix evaluation
             distance_cache_path (Union[None, str]=None): path to write/read to/from distance matrix values (should be a '.npy' file)
             solve_rsa (bool=False):                      Solve RSA for residues
             rsa_cache_path (Union[None, str]=None):      path to write/read to/from RSA values
@@ -103,6 +105,7 @@ class Structure:
         self.target_chains = target_chains
         self.name = f"{self.pdb_name}_{self.target_chains}"
         self.ignore_hydrogen_atoms = bool(ignore_hydrogen_atoms)
+        self.ignore_water_atoms = bool(ignore_water_atoms)
         self.ignore_backbone_atoms = bool(ignore_backbone_atoms)
         self.distance_cache_path = distance_cache_path
         self.solve_rsa = bool(solve_rsa)
@@ -212,6 +215,16 @@ class Structure:
                             atoms_to_remove.append(atom_id)
                     for atom_id in atoms_to_remove:
                         bp_residue.detach_child(atom_id)
+
+        # Remove water atoms
+        # -> do before evaluating RSA because biopython ShrakeRupley() consider them to compute SASA
+        # -> majority of 3D structures do not have them, but some do and this might disturb RSA computation in rare cases
+        if self.ignore_water_atoms:
+            for bp_chain in bp_model_0:
+                residues = list(bp_chain.get_residues())
+                for residue in residues:
+                    if residue.resname == "HOH":
+                        bp_chain.detach_child(residue.id)
 
         # Compute SASA with biopython
         rsa_map = {}
